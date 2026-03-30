@@ -1,0 +1,230 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org" xmlns:sec="http://www.thymeleaf.org/extras/spring-security">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Trang Mua Sắm | Fit Store</title>
+    <link href="https://fonts.googleapis.com/css2?family=Montserrat:wght@400;500;600;700&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/css/bootstrap.min.css">
+    <style>
+        :root {
+            --bg-backend: #f5f5f5;
+            --bg-card: #ffffff;
+            --text-main: #111111;
+            --text-muted: #666666;
+            --border-color: #e0e0e0;
+            --accent: #111111;
+        }
+
+        body {
+            font-family: 'Montserrat', sans-serif;
+            background-color: var(--bg-backend);
+            color: var(--text-main);
+            letter-spacing: -0.02em;
+        }
+
+        h2, h5 { font-weight: 700; color: var(--accent); }
+
+        .store-header {
+            border-bottom: 1px solid var(--border-color);
+            padding-bottom: 1rem;
+            margin-bottom: 2rem;
+            background-color: #ffffff;
+            padding: 1rem 0;
+        }
+
+        .btn-Fit-primary {
+            background-color: var(--accent);
+            color: #ffffff;
+            border: 1px solid var(--accent);
+            font-weight: 600;
+            border-radius: 4px;
+            padding: 8px 16px;
+            transition: all 0.2s ease;
+        }
+        .btn-Fit-primary:hover {
+            background-color: #333;
+            color: #fff;
+        }
+
+        .btn-Fit-outline {
+            background-color: transparent;
+            color: var(--text-main);
+            border: 1px solid var(--border-color);
+            border-radius: 4px;
+            padding: 8px 16px;
+            text-decoration: none;
+            transition: all 0.2s ease;
+        }
+        .btn-Fit-outline:hover {
+            border-color: var(--accent);
+            color: var(--accent);
+        }
+
+        .form-control, .form-select {
+            background-color: #ffffff;
+            color: var(--text-main);
+            border: 1px solid var(--border-color);
+            border-radius: 4px;
+        }
+        .form-control:focus, .form-select:focus {
+            background-color: #ffffff;
+            color: var(--text-main);
+            border-color: var(--accent);
+            box-shadow: none;
+        }
+        .form-control::placeholder { color: var(--text-muted); }
+        option { background-color: #ffffff; color: var(--text-main); }
+
+        .filter-section {
+            background-color: var(--bg-card);
+            border: 1px solid var(--border-color);
+            border-radius: 8px;
+            padding: 1.5rem;
+            margin-bottom: 2rem;
+            box-shadow: 0 1px 4px rgba(0,0,0,0.06);
+        }
+
+        .product-card {
+            background-color: var(--bg-card);
+            border: 1px solid var(--border-color);
+            border-radius: 8px;
+            overflow: hidden;
+            transition: transform 0.2s ease, box-shadow 0.2s ease;
+            display: flex;
+            flex-direction: column;
+            height: 100%;
+        }
+        .product-card:hover {
+            box-shadow: 0 8px 24px rgba(0,0,0,0.1);
+            transform: translateY(-4px);
+        }
+        .product-image {
+            height: 250px;
+            object-fit: cover;
+            width: 100%;
+            border-bottom: 1px solid var(--border-color);
+        }
+        .product-body {
+            padding: 1.5rem;
+            flex-grow: 1;
+            display: flex;
+            flex-direction: column;
+        }
+        .product-price {
+            font-size: 1.1rem;
+            font-weight: 600;
+            color: var(--accent);
+            margin-top: 0.5rem;
+        }
+        .product-category {
+            font-size: 0.85rem;
+            color: var(--text-muted);
+            margin-bottom: 1rem;
+        }
+
+        .pagination { gap: 5px; }
+        .page-item .page-link {
+            background-color: #ffffff;
+            border: 1px solid var(--border-color);
+            color: var(--text-main);
+            border-radius: 4px;
+            transition: all 0.2s;
+        }
+        .page-item .page-link:hover {
+            border-color: var(--accent);
+            color: var(--accent);
+        }
+        .page-item.active .page-link {
+            background-color: var(--accent);
+            color: #ffffff;
+            border-color: var(--accent);
+            font-weight: 600;
+        }
+        .page-item.disabled .page-link {
+            color: var(--border-color);
+        }
+    </style>
+</head>
+<body class="container mt-4 mb-5">
+
+<div class="store-header d-flex justify-content-between align-items-center">
+    <h2 class="mb-0">Fit Store</h2>
+    <div class="d-flex align-items-center gap-3">
+        <span sec:authorize="isAuthenticated()" class="text-muted">
+            Hello, <span sec:authentication="name" class="fw-bold" style="color: var(--text-main)"></span>
+        </span>
+        <a th:href="@{/cart}" class="btn-Fit-outline">
+            Cart (<span th:text="${session.cart != null ? session.cart.size() : 0}">0</span>)
+        </a>
+        <form sec:authorize="isAuthenticated()" th:action="@{/logout}" method="post" class="m-0">
+            <button type="submit" class="btn-Fit-outline" style="border-color: #e00; color: #e00;">Logout</button>
+        </form>
+        <a sec:authorize="!isAuthenticated()" th:href="@{/login}" class="btn-Fit-primary">Login</a>
+    </div>
+</div>
+
+<form th:action="@{/}" method="get" class="filter-section row g-3 shadow-sm">
+    <div class="col-md-4">
+        <input type="text" name="keyword" th:value="${keyword}" class="form-control" placeholder="Search products...">
+    </div>
+    <div class="col-md-3">
+        <select name="categoryId" class="form-select">
+            <option value="">All Categories</option>
+            <option th:each="cat : ${categories}" th:value="${cat.id}" th:text="${cat.name}" th:selected="${categoryId == cat.id}"></option>
+        </select>
+    </div>
+    <div class="col-md-3">
+        <select name="sortDir" class="form-select">
+            <option value="asc" th:selected="${sortDir == 'asc'}">Price: Low to High</option>
+            <option value="desc" th:selected="${sortDir == 'desc'}">Price: High to Low</option>
+        </select>
+        <input type="hidden" name="sortField" value="price">
+    </div>
+    <div class="col-md-2">
+        <button type="submit" class="btn-Fit-primary w-100">Filter</button>
+    </div>
+</form>
+
+<div class="row g-4">
+    <div th:if="${#lists.isEmpty(listProducts)}" class="col-12 text-center py-5">
+        <p class="text-muted fs-5">No products found matching your criteria.</p>
+    </div>
+    <div class="col-md-4 col-lg-3" th:each="p : ${listProducts}">
+        <div class="product-card">
+            <img th:if="${p.image != null}" th:src="@{'/images/' + ${p.image}}" class="product-image" alt="Product Image">
+            <div th:if="${p.image == null}" class="product-image d-flex align-items-center justify-content-center" style="background: #f0f0f0;">
+                <span class="text-muted">No Image</span>
+            </div>
+            <div class="product-body">
+                <h5 class="card-title mb-1" th:text="${p.name}"></h5>
+                <div class="product-category" th:text="${p.category != null ? p.category.name : 'Uncategorized'}"></div>
+                <div class="mt-auto">
+                    <div class="product-price mb-3" th:text="${#numbers.formatDecimal(p.price, 0, 'COMMA', 0, 'POINT')} + ' VNĐ'"></div>
+                    <form th:action="@{/cart/add}" method="post">
+                        <input type="hidden" name="productId" th:value="${p.id}">
+                        <input type="hidden" name="quantity" value="1">
+                        <button type="submit" class="btn-Fit-outline w-100">Add to Cart</button>
+                    </form>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+
+<nav th:if="${totalPages > 1}" class="mt-5">
+    <ul class="pagination justify-content-center">
+        <li class="page-item" th:classappend="${currentPage == 1} ? 'disabled'">
+            <a class="page-link" th:href="@{'/?pageNo=' + ${currentPage - 1} + '&keyword=' + ${keyword != null ? keyword : ''} + '&categoryId=' + ${categoryId != null ? categoryId : ''} + '&sortField=' + ${sortField} + '&sortDir=' + ${sortDir}}">Prev</a>
+        </li>
+        <li class="page-item" th:each="i : ${#numbers.sequence(1, totalPages)}" th:classappend="${currentPage == i} ? 'active'">
+            <a class="page-link" th:href="@{'/?pageNo=' + ${i} + '&keyword=' + ${keyword != null ? keyword : ''} + '&categoryId=' + ${categoryId != null ? categoryId : ''} + '&sortField=' + ${sortField} + '&sortDir=' + ${sortDir}}" th:text="${i}"></a>
+        </li>
+        <li class="page-item" th:classappend="${currentPage == totalPages} ? 'disabled'">
+            <a class="page-link" th:href="@{'/?pageNo=' + ${currentPage + 1} + '&keyword=' + ${keyword != null ? keyword : ''} + '&categoryId=' + ${categoryId != null ? categoryId : ''} + '&sortField=' + ${sortField} + '&sortDir=' + ${sortDir}}">Next</a>
+        </li>
+    </ul>
+</nav>
+
+</body>
+</html>
